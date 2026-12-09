@@ -1198,12 +1198,12 @@ pub mod test_support {
     use super::*;
     use crate::file_systems::FileSystemRef;
 
-    /// Installs the rustls crypto provider once per test process. Several providers are
-    /// present in the dependency tree, so rustls cannot pick one on its own.
+    /// Installs the rustls crypto provider once per test process, as `main` does for
+    /// the binary.
     pub fn initialize_crypto() {
         static INIT_CRYPTO: std::sync::Once = std::sync::Once::new();
         INIT_CRYPTO.call_once(|| {
-            let _ = rustls::crypto::ring::default_provider().install_default();
+            let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         });
     }
 

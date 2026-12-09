@@ -503,7 +503,7 @@ mod tests {
     /// The gRPC transport needs a process-level rustls provider, which the
     /// binary installs in `main` and the test harness does not.
     fn install_crypto_provider() {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     }
 
     fn test_write_object_spec() -> WriteObjectSpec {
