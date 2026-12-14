@@ -196,14 +196,14 @@ The cloud redacters are billed for what they read. Pricing is on the providers' 
 ## Limits
 
 - `gemini-llm` (the Gemini API) and `open-ai-llm` were not measured;
-- the `gcp-vertex-ai` row was measured with `gemini-4-hydrogen` and `gemini-nano-banana-3`. The rows of the other redacters come from the runs of 2026-11-03, and the Vertex AI defaults of those runs, `gemini-3.8-flash` and `gemini-3.1-flash-image`, are not measured here;
+- the `gcp-vertex-ai` row was measured with `gemini-4-hydrogen`. The rows of the other redacters come from the runs of 2026-11-03, and the `gcp-vertex-ai` row of those runs, with the earlier default model, is replaced by this one;
 - the `secrets` corpus is synthetic: the values are made up;
 - the `local-credential-ml` rows are one run each of the default configuration, with the threshold 0.74. Every word of a flagged line with a digit or one of the symbols `!@#%^&*+=?~` is redacted, and no dataset here is built to test what that takes along;
 - `fixtures` has 8 files and `images` has 2 files and 16 boxes, so a difference of a few points is a few values;
 - each cell is one run, and an LLM redacter can answer differently for the same files: the passes of the `aws-bedrock` cell for `secrets` and of the `gcp-vertex-ai` cells for `fixtures`, `public` and `images` differed in the files that failed and in a few findings, see [How the numbers were measured](#how-the-numbers-were-measured);
 - the `local-rules` time on `fixtures` (561 ms for the run, 70 ms per file) is from the first scan of the first run. It is higher than the times of `local-ner` (41 ms) and `local-rules+local-ner` (42 ms) on the same files;
 - the `local-credential-ml` time on `fixtures` (784 ms for the run, 98 ms per file) is from the first scan of the run. It is higher than the time of `local-rules+local-credential-ml` (29 ms) on the same files;
-- every redacter ran with its default configuration: the default label lists and rules of the local redacters, Presidio's default recognizers, and the default model of the LLM redacters (`publishers/google/models/gemini-4-hydrogen` for text and `publishers/google/models/gemini-nano-banana-3` for native image edits on Vertex AI, Amazon Nova 2 Lite on Bedrock). A tuned configuration, such as more labels for `local-gliner`, a custom info type list for `gcp-dlp` or your own `local-rules` rules, changes the numbers;
+- every redacter ran with its default configuration: the default label lists and rules of the local redacters, Presidio's default recognizers, and the default model of the LLM redacters (`publishers/google/models/gemini-4-hydrogen` on Vertex AI, Amazon Nova 2 Lite on Bedrock). A tuned configuration, such as more labels for `local-gliner`, a custom info type list for `gcp-dlp` or your own `local-rules` rules, changes the numbers;
 - `aws-bedrock-guardrails` ran with a [guardrail](../README.md#aws-bedrock-guardrails) that has all 31 built-in PII types set to anonymise, at its default of one request in flight. The throttling count comes from separate scans, see [How the numbers were measured](#how-the-numbers-were-measured);
 - times are from one machine and one network;
 - `fixtures` is the only dataset with deliberately multilingual text, in German, French and Spanish. `aws-comprehend` reads English text only.
@@ -221,17 +221,17 @@ A whole read with 7 to 200 leading words added to each document moves the result
 
 ## How the numbers were measured
 
-- commit `3a089bb` of this repository, release build, for every row but `gcp-vertex-ai`;
-- a Mac mini with an Apple M6 chip, on 2026-11-03. The cloud services were called from that machine;
-- the first run covers the local redacters and their chains, `presidio` and `gcp-dlp`; a second run covers `aws-comprehend`, a third `aws-bedrock-guardrails` and `aws-bedrock`, and a fourth the `local-credential-ml` rows. The AWS runs followed each other, one request at a time. A fifth run covers `gcp-vertex-ai` alone, see below;
+- commit `3a089bb` of this repository for every row but `gcp-vertex-ai`, and commit `d218811` for `gcp-vertex-ai`, release build;
+- a Mac mini with an Apple M6 chip, on 2026-11-03 for every row but `gcp-vertex-ai`, and on 2026-12-14 for `gcp-vertex-ai`. The cloud services were called from that machine;
+- the first run covers the local redacters and their chains, `presidio` and `gcp-dlp`; a second run covers `aws-comprehend`, a third `aws-bedrock-guardrails` and `aws-bedrock`, and a fourth the `local-credential-ml` rows. The AWS runs followed each other, one request at a time. A fifth run covers `gcp-vertex-ai` alone, over the same four datasets and with the settings of the first run, with `publishers/google/models/gemini-4-hydrogen` and the location `global`;
 - each cell is one pass, repeated only where a file failed, which counts as not found:
   - `aws-bedrock` on `secrets`: 1 of 29 files failed in the third run and in the first re-run, which gave 90% recall, 67% precision and 10 of 19 keep strings hit both times. The second re-run had no failed file and gave 88%, 69%, 10 of 19 and 660 ms per file, and its numbers are used;
-  - `gcp-vertex-ai` was measured in the fifth run, on 2026-12-14 at commit `d218811`, on the same machine and over the same four datasets, with `publishers/google/models/gemini-4-hydrogen` for text, `publishers/google/models/gemini-nano-banana-3` for images and the location `global`. It was a run of this redacter alone, started after the other four, and the settings are those of the first run. Files that failed count as not found. Each cell was repeated where a file failed, and the second pass is used:
-    - `fixtures`: 1 of 8 files failed in the first pass, which gave 79% recall, 98% precision and 12.8 s per file. The second pass had no failed file and gave 100%, 98% and 23.5 s;
-    - `public`: 12 of 200 files failed in the first pass, which gave 81% recall, 26 of 33 secrets and 21.4 s per file, 71 min 27 s for the run. The second pass failed 4 files and gave 84%, 24 of 33 and 27.3 s, 91 min 9 s for the run;
-    - `images`: 1 of 2 files failed in the first pass, which gave 50% recall and 17.5 s per file. The second pass had no failed file and gave 100% and 25.1 s;
-    - `secrets` had no failed file in its only pass, 100% recall, 93% precision and 15.0 s per file;
-    - the time per file is 1.5 to 3.9 times that of the first run with the earlier models. The harness does not keep the log of a scan, so the files that failed and the reasons were not identified;
+  - `gcp-vertex-ai` on `fixtures`: 1 of 8 files failed in the first pass, which gave 79% recall, 98% precision and 12.8 s per file. The second pass had no failed file and gave 100%, 98% and 23.5 s, and its numbers are used;
+  - `gcp-vertex-ai` on `public`: 12 of 200 files failed in the first pass, which gave 81% recall, 26 of 33 secrets and 21.4 s per file, 71 min 27 s for the run. The second pass failed 4 files and gave 84%, 24 of 33 and 27.3 s, 91 min 9 s for the run, and its numbers are used;
+  - `gcp-vertex-ai` on `images`: 1 of 2 files failed in the first pass, which gave 50% recall and 17.5 s per file. The second pass had no failed file and gave 100% and 25.1 s, and its numbers are used;
+  - `gcp-vertex-ai` on `secrets`: no file failed in its only pass, which gave 100% recall, 93% precision and 15.0 s per file;
+- the files that failed in the `gcp-vertex-ai` passes and the reasons were not identified, because the harness does not keep the log of a scan;
+- the time per file of `gcp-vertex-ai` is 1.5 to 3.9 times that of the run of 2026-11-03, which used `gemini-3.8-flash` and gave 6.1 s on `fixtures`, 9.8 s on `secrets`, 11.3 s on `public` and 14.3 s on `images`;
 - Presidio is the analyzer image 2.2.366 from `ghcr.io/data-privacy-stack`, run as a container on the same machine;
 - no file failed, was blocked or was unsupported in any other cell used here;
 - `aws-bedrock-guardrails` ran at its default of one request in flight. The harness does not keep the log of a scan, so the throttling was counted in separate scans of the same datasets with `RUST_LOG=aws_smithy_runtime=debug`, one request per file, in the region and with the guardrail of the third run. The 200 files of `public` made 200 requests, each answered on the first attempt, and none was classified as throttled or retried. `secrets` (29 requests), `fixtures` (8) and `images` (2) gave the same count. The scan of `public` took 175 ms per file in the third run, and its 200 files hold 274 text units of 1000 characters, about 8 a second against the 75 a second that some Regions allow.

@@ -613,8 +613,9 @@ To be able to use GCP Vertex AI you need to:
 - provide a GCP project id using `--gcp-project-id` option.
 
 The location is optional and defaults to `global`. Use `--gcp-region` to pick another one: the `us` and `eu`
-multi-regions and regional locations such as `us-central1` are accepted. Note that the Gemini 3.x models are
-served only on `global`, `us` and `eu`.
+multi-regions and regional locations such as `us-central1` are accepted. On 2026-12-14 the two default models
+answered on `global`, `us` and `eu`, and `us-central1` returned not found for both, so a regional location needs a
+model that it serves.
 
 You can specify different models using `--gcp-vertex-ai-text-model` and `--gcp-vertex-ai-image-model` options.
 By default, they are set to:
