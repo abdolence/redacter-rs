@@ -130,9 +130,9 @@ pub struct GeminiLlmRedacter<'a> {
 
 impl<'a> GeminiLlmRedacter<'a> {
     /// Text model, also used to locate sensitive data in images.
-    const DEFAULT_GEMINI_MODEL: &'static str = "models/gemini-3.8-flash";
+    const DEFAULT_GEMINI_MODEL: &'static str = "models/gemini-4-hydrogen";
     /// Image editing model, used for the native image redaction path.
-    const DEFAULT_GEMINI_IMAGE_MODEL: &'static str = "models/gemini-3.1-flash-image";
+    const DEFAULT_GEMINI_IMAGE_MODEL: &'static str = "models/gemini-nano-banana-3";
 
     pub async fn new(
         gemini_llm_options: GeminiLlmRedacterOptions,
