@@ -192,9 +192,9 @@ struct OpenAiImageEditResponseItem {
 
 impl<'a> OpenAiLlmRedacter<'a> {
     /// Chat model, also used to locate sensitive data in images.
-    const DEFAULT_MODEL: &'static str = "gpt-5.6-luna";
+    const DEFAULT_MODEL: &'static str = "gpt-6-luna";
     /// Image editing model, used for the native image redaction path.
-    const DEFAULT_IMAGE_MODEL: &'static str = "gpt-image-2";
+    const DEFAULT_IMAGE_MODEL: &'static str = "gpt-image-2.6-sunburst";
 
     pub async fn new(
         open_ai_llm_options: OpenAiLlmRedacterOptions,

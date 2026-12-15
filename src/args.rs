@@ -438,13 +438,13 @@ pub struct RedacterArgs {
 
     #[arg(
         long,
-        help = "Model name for text redaction in Vertex AI, also used to locate sensitive data in images. Default is 'publishers/google/models/gemini-3.8-flash'"
+        help = "Model name for text redaction in Vertex AI, also used to locate sensitive data in images. Default is 'publishers/google/models/gemini-4-hydrogen'"
     )]
     pub gcp_vertex_ai_text_model: Option<GcpVertexAiModelName>,
 
     #[arg(
         long,
-        help = "Model name for native image editing in Vertex AI. Default is 'publishers/google/models/gemini-3.1-flash-image'"
+        help = "Model name for native image editing in Vertex AI. Default is 'publishers/google/models/gemini-nano-banana-3'"
     )]
     pub gcp_vertex_ai_image_model: Option<GcpVertexAiModelName>,
 
@@ -502,13 +502,13 @@ pub struct RedacterArgs {
 
     #[arg(
         long,
-        help = "Gemini model name for text redaction, also used to locate sensitive data in images. Default is 'models/gemini-3.8-flash'"
+        help = "Gemini model name for text redaction, also used to locate sensitive data in images. Default is 'models/gemini-4-hydrogen'"
     )]
     pub gemini_model: Option<GeminiLlmModelName>,
 
     #[arg(
         long,
-        help = "Gemini model name for native image editing. Default is 'models/gemini-3.1-flash-image'"
+        help = "Gemini model name for native image editing. Default is 'models/gemini-nano-banana-3'"
     )]
     pub gemini_image_model: Option<GeminiLlmModelName>,
 
@@ -523,13 +523,13 @@ pub struct RedacterArgs {
 
     #[arg(
         long,
-        help = "Open AI chat model name for text redaction, also used to locate sensitive data in images. Default is 'gpt-5.6-luna'"
+        help = "Open AI chat model name for text redaction, also used to locate sensitive data in images. Default is 'gpt-6-luna'"
     )]
     pub open_ai_model: Option<OpenAiModelName>,
 
     #[arg(
         long,
-        help = "Open AI model name for native image editing. Default is 'gpt-image-2'"
+        help = "Open AI model name for native image editing. Default is 'gpt-image-2.6-sunburst'"
     )]
     pub open_ai_image_model: Option<OpenAiModelName>,
 

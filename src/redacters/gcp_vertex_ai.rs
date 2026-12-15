@@ -144,9 +144,9 @@ pub fn vertex_ai_endpoint(region: &GcpRegion) -> String {
 
 impl<'a> GcpVertexAiRedacter<'a> {
     /// Text model, also used to locate sensitive data in images.
-    const DEFAULT_TEXT_MODEL: &'static str = "publishers/google/models/gemini-3.8-flash";
+    const DEFAULT_TEXT_MODEL: &'static str = "publishers/google/models/gemini-4-hydrogen";
     /// Image editing model, used for the native image redaction path.
-    const DEFAULT_IMAGE_MODEL: &'static str = "publishers/google/models/gemini-3.1-flash-image";
+    const DEFAULT_IMAGE_MODEL: &'static str = "publishers/google/models/gemini-nano-banana-3";
 
     pub async fn new(
         options: GcpVertexAiRedacterOptions,

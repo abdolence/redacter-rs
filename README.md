@@ -224,10 +224,10 @@ Options:
           GCP location for Vertex AI. Default is 'global'; 'us' and 'eu' multi-regions and regional locations such as 'us-central1' are accepted
 
       --gcp-vertex-ai-text-model <GCP_VERTEX_AI_TEXT_MODEL>
-          Model name for text redaction in Vertex AI, also used to locate sensitive data in images. Default is 'publishers/google/models/gemini-3.8-flash'
+          Model name for text redaction in Vertex AI, also used to locate sensitive data in images. Default is 'publishers/google/models/gemini-4-hydrogen'
 
       --gcp-vertex-ai-image-model <GCP_VERTEX_AI_IMAGE_MODEL>
-          Model name for native image editing in Vertex AI. Default is 'publishers/google/models/gemini-3.1-flash-image'
+          Model name for native image editing in Vertex AI. Default is 'publishers/google/models/gemini-nano-banana-3'
 
       --gcp-vertex-ai-block-none-harmful
           Block none harmful content threshold for Vertex AI redacter. Default is BlockOnlyHigh since BlockNone is required a special billing settings.
@@ -257,10 +257,10 @@ Options:
           URL for image redact endpoint for Presidio redacter
 
       --gemini-model <GEMINI_MODEL>
-          Gemini model name for text redaction, also used to locate sensitive data in images. Default is 'models/gemini-3.8-flash'
+          Gemini model name for text redaction, also used to locate sensitive data in images. Default is 'models/gemini-4-hydrogen'
 
       --gemini-image-model <GEMINI_IMAGE_MODEL>
-          Gemini model name for native image editing. Default is 'models/gemini-3.1-flash-image'
+          Gemini model name for native image editing. Default is 'models/gemini-nano-banana-3'
 
       --sampling-size <SAMPLING_SIZE>
           Sampling size in bytes before redacting files. Disabled by default
@@ -269,10 +269,10 @@ Options:
           API key for OpenAI LLM redacter
 
       --open-ai-model <OPEN_AI_MODEL>
-          Open AI chat model name for text redaction, also used to locate sensitive data in images. Default is 'gpt-5.6-luna'
+          Open AI chat model name for text redaction, also used to locate sensitive data in images. Default is 'gpt-6-luna'
 
       --open-ai-image-model <OPEN_AI_IMAGE_MODEL>
-          Open AI model name for native image editing. Default is 'gpt-image-2'
+          Open AI model name for native image editing. Default is 'gpt-image-2.6-sunburst'
 
       --limit-dlp-requests <LIMIT_DLP_REQUESTS>
           Limit the number of requests to cloud providers, as '10rps' or '100rpm'. Some providers have strict quotas and to avoid errors, the requests are delayed. Every call counts, a retry included, a PDF counts each page and a long text counts each piece. One limit is shared by all the providers of a run, and local redacters are not limited. Default is disabled
@@ -613,27 +613,28 @@ To be able to use GCP Vertex AI you need to:
 - provide a GCP project id using `--gcp-project-id` option.
 
 The location is optional and defaults to `global`. Use `--gcp-region` to pick another one: the `us` and `eu`
-multi-regions and regional locations such as `us-central1` are accepted. Note that the Gemini 3.x models are
-served only on `global`, `us` and `eu`.
+multi-regions and regional locations such as `us-central1` are accepted. On 2026-12-14 the two default models
+answered on `global`, `us` and `eu`, and `us-central1` returned not found for both, so a regional location needs a
+model that it serves.
 
 You can specify different models using `--gcp-vertex-ai-text-model` and `--gcp-vertex-ai-image-model` options.
 By default, they are set to:
 
-- `publishers/google/models/gemini-3.8-flash` for the text model
-- `publishers/google/models/gemini-3.1-flash-image` for the image model
+- `publishers/google/models/gemini-4-hydrogen` for the text model
+- `publishers/google/models/gemini-nano-banana-3` for the image model
 
 ### Google Gemini API
 
 To be able to use the Gemini API redacter you need to authenticate with credentials that carry the
 `https://www.googleapis.com/auth/generative-language` scope and provide a GCP project id using `--gcp-project-id`.
-Models are selected with `--gemini-model` (default `models/gemini-3.8-flash`) and `--gemini-image-model`
-(default `models/gemini-3.1-flash-image`).
+Models are selected with `--gemini-model` (default `models/gemini-4-hydrogen`) and `--gemini-image-model`
+(default `models/gemini-nano-banana-3`).
 
 ### Open AI LLM
 
 To be able to use Open AI LLM you need to provide an API key using `--open-ai-api-key` command line option.
-Optionally, you can provide model names using `--open-ai-model` (default `gpt-5.6-luna`) and
-`--open-ai-image-model` (default `gpt-image-2`) options.
+Optionally, you can provide model names using `--open-ai-model` (default `gpt-6-luna`) and
+`--open-ai-image-model` (default `gpt-image-2.6-sunburst`) options.
 
 ### Image redaction with LLM redacters
 
