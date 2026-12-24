@@ -64,7 +64,7 @@ pub struct AddonManifest {
     /// Directory name under the addons root.
     pub dir_name: &'static str,
     pub files: &'static [AddonFile],
-    /// Directories from earlier versions where a manual copy may still live; never verified.
+    /// Directories from earlier versions that may still hold a manual copy; never verified.
     pub legacy_dirs: fn() -> Vec<PathBuf>,
     /// Native code the process loads and runs. A lookup checks its SHA-256 every time; a
     /// model is only data and is checked by size, so a run never hashes a gigabyte.

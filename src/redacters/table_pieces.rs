@@ -1,9 +1,9 @@
 //! Reads a CSV table in batches of rows, so `cp` and `scan` hold a few batches of it and not the
 //! file.
 //!
-//! A row is the unit. The local redacters read a table one cell at a time, with the header of its
-//! column, so a batch of rows gives the findings and the redacted cells that the same rows give
-//! in the whole table.
+//! A batch never cuts a row. The local redacters read a table one cell at a time, with the
+//! header of its column, so a batch of rows gives the findings and the redacted cells that the
+//! same rows give in the whole table.
 
 use crate::args::RedacterType;
 use crate::errors::AppError;

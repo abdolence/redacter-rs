@@ -49,7 +49,7 @@ where
     Ok(shift_into_cell(scored, prefix.len()))
 }
 
-/// Where a text being searched sits in a table: its column, and the headers of all columns.
+/// The place in a table of a text being searched: its column, and the headers of all columns.
 /// Only the model redacters read it, so a build without them never reads the fields.
 #[cfg_attr(
     not(any(

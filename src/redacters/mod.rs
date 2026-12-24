@@ -370,7 +370,7 @@ pub fn prepare_image_for_llm(mime_type: &Mime, data: &bytes::Bytes) -> AppResult
 /// space as `box_2d: [ymin, xmin, ymax, xmax]`, regardless of how the prompt is worded, so
 /// the prompt asks for that convention explicitly instead of pixel coordinates. The caller
 /// converts the normalized boxes to pixel coordinates locally with
-/// [`normalized_box_to_image_coords`], using the dimensions of the image the model actually
+/// [`normalized_box_to_image_coords`], using the dimensions of the image the model
 /// saw (from [`prepare_image_for_llm`]).
 pub const GEMINI_COORDS_REDACTION_PROMPT: &str = concat!(
     "Detect all personal or sensitive information in the image, such as ",
@@ -443,7 +443,7 @@ pub fn normalized_box_to_image_coords(
 
 /// Redacts an image with the native editing path, the coordinate path, or both,
 /// according to `mode`. The result names the redacted boxes only when the coordinate path made
-/// the last change: a native edit says where it edited nothing, and the verification pass
+/// the last change: a native edit does not say where it edited, and the verification pass
 /// after one finds boxes in pixels of the edited image, not of `input`.
 ///
 /// In `Auto` mode a successful native edit is not trusted on its own: the model can draw
@@ -628,7 +628,7 @@ pub struct RedacterBaseOptions {
     pub limit_dlp_requests: Option<DlpRequestLimit>,
     /// The categories `scan` reports and `cp` redacts; every category when `None`.
     pub categories: Option<Categories>,
-    /// Record where each redaction sits in the file, for a report that lists them. Recording
+    /// Record where each redaction is in the file, for a report that lists them. Recording
     /// keeps a copy of each text as first read, so a copy that writes no such report leaves it
     /// off.
     pub list_redactions: bool,
@@ -832,7 +832,7 @@ impl<'a> Redacters<'a> {
     /// its text redacted by masking the values `detect` finds in those categories, so the rest
     /// of the text is copied byte for byte. That is one provider call per item, as `redact`
     /// makes. A value in the categories that `detect` named but could not place in the text
-    /// fails with [`AppError::UnlocatedValues`]: copying it would leave it in place unsaid.
+    /// fails with [`AppError::UnlocatedValues`]: copying it would leave it in place unreported.
     /// Such a redacter is only offered text under categories; any other content fails with
     /// [`CategoriesError::ContentNotText`] rather than being redacted in every category.
     pub async fn redact_in(

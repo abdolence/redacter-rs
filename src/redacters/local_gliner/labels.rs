@@ -1,7 +1,7 @@
 //! The default zero-shot label set fed to the model as prompt text.
 //!
 //! `gliner_multi_pii-v1` has no fixed label taxonomy: any free-text label works as a prompt.
-//! This list is PII only. `organization` is deliberately absent: measured against this model,
+//! This list is PII only. `organization` is absent: measured against this model,
 //! it over-redacts team and desk names (`Marketing team`, `The Support Desk`) that are not PII.
 
 use crate::redacters::Category;

@@ -49,7 +49,7 @@ pub enum RedactionBlocked {
     NotText,
 }
 
-/// What the pipeline actually did to a file, so the caller can report it once the
+/// What the pipeline did to a file, so the caller can report it once the
 /// transfer has finished rather than the pipeline announcing steps as it goes.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct RedactionSummary {
@@ -83,8 +83,8 @@ type RedactionRun<'f> = LocalBoxFuture<'f, AppResult<()>>;
 /// The redacted bytes of a file and the run that hands over what was redacted in them.
 ///
 /// A text read in pieces is redacted as its stream is read, so the stream stops when nobody
-/// polls the run and the run completes only once the stream has ended. That is why neither
-/// half can be taken alone: [`RedactedOutput::drive`] polls both.
+/// polls the run and the run completes only once the stream has ended. Neither half can be
+/// taken alone, so [`RedactedOutput::drive`] polls both.
 pub struct RedactedOutput<'f> {
     stream: ContentStream,
     /// An error means the file could not be redacted; the stream then ends with an error as

@@ -77,9 +77,9 @@ const TEXT_DETECTION_ANSWER_FORMAT: &str =
 /// (`us.`, `eu.`, `jp.`, `apac.`, `global.`) or inside an inference-profile ARN that still
 /// contains the same substring. Amazon Nova and Anthropic Claude are the only families this
 /// redacter's image coordinate path is verified against (see
-/// [`nova_text_answer_to_image_coords`] and [`claude_text_answer_to_image_coords`]); every
-/// other family is rejected rather than risked, since a model that does not follow either
-/// convention has been observed to fabricate a fixed grid of coordinates instead.
+/// [`nova_text_answer_to_image_coords`] and [`claude_text_answer_to_image_coords`]). Every
+/// other family is rejected, since a model that follows neither convention has been observed to
+/// fabricate a fixed grid of coordinates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AwsBedrockModelFamily {
     Nova,
@@ -556,7 +556,7 @@ impl<'a> AwsBedrockRedacter<'a> {
     /// mask rather than a text prompt, which adds nothing over the coordinate path for
     /// redaction. Bedrock therefore redacts images by coordinates only: this always reports
     /// unsupported, so `auto` mode falls back to the coordinate path and `native` mode fails
-    /// with a clear error instead of silently doing nothing.
+    /// with an error.
     pub async fn redact_image_file_natively(
         &self,
         _input: RedacterDataItem,

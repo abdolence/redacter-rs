@@ -60,8 +60,8 @@ pub struct WordWindow {
 
 /// The token budget left for text words in one forward pass: `max_len` minus `[CLS]`/`[SEP]`
 /// minus the longest label-batch prompt. This bounds how many word tokens a window plan may
-/// pack in, not how many a single word may contribute: `plan_word_windows` gives a word wider
-/// than this budget its own window rather than splitting or dropping it, and `window_inputs`
+/// pack in, not how many a single word may contribute. `plan_word_windows` gives a word wider
+/// than this budget its own window rather than splitting or dropping it. `window_inputs`
 /// truncates that word's subtokens to the budget when building the window's tensors, so every
 /// window's token count fits under `max_len` regardless of how long any one word tokenizes to.
 pub fn window_budget(max_len: usize, prompt_lens: &[usize]) -> Result<usize, LocalGlinerError> {
@@ -184,10 +184,10 @@ pub struct WindowInputs {
 }
 
 /// Assembles one window's token/mask/span tensors from already-tokenized words and prompt.
-/// `budget` is the text-word token budget from [`window_budget`]: a word whose own subtoken
-/// count alone exceeds it (`plan_word_windows` still gives such a word its own window rather
-/// than splitting or dropping it) has its subtokens truncated to fit, so the graph never sees
-/// more than `budget` word tokens. The word still occupies exactly one span-decoding slot, so
+/// `budget` is the text-word token budget from [`window_budget`]. A word whose own subtoken
+/// count alone exceeds it has its subtokens truncated to fit, so the graph never sees more than
+/// `budget` word tokens. `plan_word_windows` still gives such a word its own window rather than
+/// splitting or dropping it. The word still occupies exactly one span-decoding slot, so
 /// a span tagged on it redacts the whole word even though only a token prefix reached the model.
 pub fn window_inputs(
     cls: u32,

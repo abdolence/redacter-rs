@@ -54,8 +54,8 @@ async fn install_addons(
     Ok(())
 }
 
-/// Lists the addons this build offers and where each stands. Looks only: nothing is
-/// downloaded or written.
+/// Lists the addons this build offers and the state of each. Nothing is downloaded or
+/// written.
 pub fn command_addons_ls(term: &Term, options: &AddonStoreOptions) -> AppResult<()> {
     let store = AddonStore::new(options);
     let dimmed = Style::new().dim();

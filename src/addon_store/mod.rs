@@ -1,4 +1,4 @@
-//! Where the addons live: the OCR and local redacter models and the Pdfium library. Commands
+//! Where the addons are kept: the OCR and local redacter models and the Pdfium library. Commands
 //! only look them up; `redacter addons install` is the one place that downloads, and it
 //! verifies every file before it takes its final name.
 
@@ -30,7 +30,7 @@ pub use manifest::{Addon, AddonFile, AddonManifest};
 use indicatif::{ProgressBar, ProgressStyle};
 use std::path::{Path, PathBuf};
 
-/// The directory of one installed addon; every file of its manifest lives here.
+/// The directory of one installed addon; every file of its manifest is in it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AddonFiles {
     dir: PathBuf,

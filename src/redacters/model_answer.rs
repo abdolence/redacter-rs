@@ -133,8 +133,8 @@ impl ModelAnswer {
 }
 
 /// The result of `attempt`, which runs a second time when the first failed in a way that
-/// another attempt can change. One retry is the bound: a filter that keeps stopping the same
-/// text is an answer.
+/// another attempt can change. Only one retry is made, and its result is returned whatever it
+/// is.
 pub async fn retrying_once<T, Attempt, Pending>(mut attempt: Attempt) -> AppResult<T>
 where
     Attempt: FnMut() -> Pending,

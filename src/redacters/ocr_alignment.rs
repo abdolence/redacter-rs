@@ -1,7 +1,7 @@
 //! Aligns the words an OCR pass produced against the text a redacter chain returned, so the
-//! image redacter can box exactly the words that changed instead of every word that no longer
-//! appears anywhere in a document-wide set (which misses a word that is also part of an
-//! unredacted span elsewhere on the page, and mishandles partial or repeated-word matches).
+//! image redacter can box exactly the words that changed. Boxing every word that no longer
+//! appears anywhere in a document-wide set would miss a word that is also part of an
+//! unredacted span elsewhere on the page, and would mishandle partial or repeated-word matches.
 
 /// Marks which of `original`'s words were changed by redaction, by aligning `original` against
 /// `redacted` with a longest-common-subsequence match on whitespace-separated tokens.
@@ -13,7 +13,7 @@
 /// - several consecutive words collapsed into one replacement token,
 /// - a partial replacement inside a word (`Astrid` -> `[REDACTED]rid`), because the token no
 ///   longer matches the original word at all,
-/// - only the occurrence of a repeated word that was actually redacted, because the LCS keeps
+/// - only the occurrence of a repeated word that was redacted, because the LCS keeps
 ///   the earliest alignment that preserves order rather than matching by value alone.
 ///
 /// `redacted` is tokenised on any run of whitespace, so joining OCR words with newlines between

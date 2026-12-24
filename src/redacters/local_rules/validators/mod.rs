@@ -106,8 +106,8 @@ pub fn phone_national_digits(value: &str) -> bool {
 }
 
 /// A quoted credential value has a digit or one of `!@#%^&*+=?~`. Words alone (`required`,
-/// `changeme`, `SlackApiToken`) are what code puts after `password =` and `token:`, so a
-/// letters-only passphrase is the price of not reporting them.
+/// `changeme`, `SlackApiToken`) are what code puts after `password =` and `token:`, so they
+/// are not reported. A letters-only passphrase is missed as a result.
 pub fn quoted_credential_value(value: &str) -> bool {
     value
         .chars()

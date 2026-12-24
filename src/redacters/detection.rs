@@ -165,7 +165,7 @@ pub struct Detections {
 impl Detections {
     /// `text` with the findings masked as `mask` says and everything else untouched, and the
     /// findings that were masked. Fails when a value was named but not placed in `text`:
-    /// it cannot be masked, and copying the text would leave it in place unsaid.
+    /// it cannot be masked, and copying the text would leave it in place unreported.
     pub fn masked(
         self,
         text: &str,
@@ -284,7 +284,7 @@ impl From<Vec<Detection>> for Detections {
     }
 }
 
-/// Where a detection sits, as a report shows it. Byte offsets count from 0; lines, columns,
+/// Where a detection is, as a report shows it. Byte offsets count from 0; lines, columns,
 /// table rows and columns, and PDF pages count from 1, as editors and spreadsheets do.
 ///
 /// Locations are ordered the way a reader meets them: texts by offset, then cells by row and
@@ -392,7 +392,7 @@ impl Display for DetectionLocation {
 }
 
 /// The text that makes a finding ignored when it stands on a line the finding covers, or in the
-/// table cell of the finding, outside every finding. It is a substring, so it sits in whatever
+/// table cell of the finding, outside every finding. It is a substring, so it works in whatever
 /// comment syntax the file uses.
 pub const ALLOW_MARKER: &str = "redacter:allow";
 

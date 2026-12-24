@@ -30,11 +30,11 @@ pub fn irish_pps(value: &str) -> bool {
 }
 
 /// Irish Eircode unique identifier: the published character set mixes 15 letters and the 10
-/// digits with no rule against an all-digit draw, but no real Eircode has ever been observed
-/// with one, and a purely numeric 4-character tail is what lets a routing-key-shaped prefix
-/// (`H12`, `F12`) plus an ordinary 4-digit number (a year, a short code) pass as an Eircode.
-/// Requiring at least one letter trades that theoretical, unobserved case for rejecting the
-/// common false positive.
+/// digits with no rule against an all-digit draw. No real Eircode has ever been observed
+/// with one, and a purely numeric 4-character tail lets a routing-key-shaped prefix (`H12`,
+/// `F12`) plus an ordinary 4-digit number (a year, a short code) pass as an Eircode.
+/// Requiring at least one letter trades that theoretical, unobserved case for rejecting
+/// the common false positive.
 pub fn irish_eircode(value: &str) -> bool {
     let compact = alphanumerics_of(value);
     compact.len() >= 4
