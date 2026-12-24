@@ -444,7 +444,7 @@ pub fn normalized_box_to_image_coords(
 /// Redacts an image with the native editing path, the coordinate path, or both,
 /// according to `mode`. The result names the redacted boxes only when the coordinate path made
 /// the last change: a native edit does not say where it edited, and the verification pass
-/// after one finds boxes in pixels of the edited image, not of `input`.
+/// after one finds boxes in pixels of the edited image. Those positions do not hold for `input`.
 ///
 /// In `Auto` mode a successful native edit is not trusted on its own: the model can draw
 /// the black boxes but still write the personal information back inside or beside them.
@@ -942,11 +942,11 @@ pub struct TextPieceLimits {
 }
 
 impl TextPieceLimits {
-    /// What the local redacters read at once. The size is a memory bound, not a limit of the
-    /// redacter. The context is read twice, so the window size sets the time cost: 4 MiB with
-    /// 64 KiB of context is about 2% slower than a whole read, 1 MiB about 14%. The context keeps
-    /// a value of up to 128 KiB safe across a cut, such as a private key block holding an
-    /// armoured keyring.
+    /// What the local redacters read at once. The size is there to bound memory. The redacter
+    /// itself has no such limit. The context is read twice, so the window size sets the time
+    /// cost: 4 MiB with 64 KiB of context is about 2% slower than a whole read, 1 MiB about 14%.
+    /// The context keeps a value of up to 128 KiB safe across a cut, such as a private key block
+    /// holding an armoured keyring.
     pub const LOCAL: Self = Self {
         max_request_bytes: 4 * 1024 * 1024,
         context_bytes: 64 * 1024,

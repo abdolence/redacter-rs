@@ -61,8 +61,8 @@ impl SpilledFindings {
         }
     }
 
-    /// Writes `findings` after the ones written before. A failure is the spill's, not the
-    /// file's: it names the directory of the temporary file.
+    /// Writes `findings` after the ones written before. A failure is the spill's own and does
+    /// not mean that the file failed. The error names the directory of the temporary file.
     pub fn append(&mut self, findings: &[FindingReport]) -> AppResult<()> {
         if findings.is_empty() {
             return Ok(());

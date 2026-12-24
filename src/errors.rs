@@ -117,7 +117,8 @@ pub enum AppError {
     /// answer is made of the scanned content.
     #[error("A model's answer is not the expected JSON (line {line}, column {column})")]
     UnreadableModelAnswer { line: usize, column: usize },
-    /// Names the provider's finish reason and blocked categories, never the content.
+    /// Names the provider's finish reason and blocked categories. The content is never part of
+    /// the message.
     #[error("The model did not complete its answer: {0}")]
     ModelAnswerStopped(ModelStop),
     #[error("The model's answer is empty")]

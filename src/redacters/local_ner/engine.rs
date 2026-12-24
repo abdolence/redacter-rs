@@ -218,7 +218,7 @@ mod tests {
   "model_type": "distilbert"
 }"#;
 
-    /// Twelve labels, so the keys sort lexically as 0, 1, 10, 11, 2, ... — a table this size
+    /// Twelve labels, so the keys sort lexically as 0, 1, 10, 11, 2 and so on. A table this size
     /// is only read correctly by parsing the keys as numbers.
     const WIDE_CONFIG: &str = r#"{
   "id2label": {"0": "O", "1": "B-PER", "2": "I-PER", "3": "B-ORG", "4": "I-ORG",

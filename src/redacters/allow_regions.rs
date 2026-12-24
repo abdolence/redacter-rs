@@ -9,9 +9,9 @@
 //!
 //! A text read in pieces reads each marker once, in the last window that holds it: the markers
 //! from the start of a window's text to where the next window starts. A marker is judged against
-//! the findings that the window reports and the earlier windows reported, never against one a
-//! window leaves to an earlier window: a window that starts inside a value need not find what a
-//! whole read finds there.
+//! the findings that the window reports and the earlier windows reported. It is never judged
+//! against a finding that a window leaves to an earlier window: a window that starts inside a
+//! value need not find what a whole read finds there.
 //!
 //! A marker so read lies at least two contexts before the end of its window, so a value of up to
 //! twice the context that holds it ends inside the window, and one that starts before the window

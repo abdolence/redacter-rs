@@ -1570,14 +1570,14 @@ pub(crate) struct OcrWord {
 ///
 /// Lines are ordered by row, not by the order the OCR engine emitted them in: a multi-column
 /// layout such as a form (a column of labels, a column of values) is read by line detection as
-/// one column's lines top to bottom and then the next, not row by row — which would otherwise
+/// one column's lines top to bottom and then the next, not row by row. That order would otherwise
 /// put a label like "Passport no.:" a whole page-column away from its value in the text a
 /// keyword-window rule sees, even though on the page they sit right next to each other. A row
 /// is a maximal run of lines whose vertical extents overlap once lines are considered in
 /// top-to-bottom order (so a label and its value, which usually differ from each other by only
 /// a pixel or two of font-metric noise, are still recognised as the same row even when that
 /// noise makes one line's top edge a pixel above the other's); within a row, lines are ordered
-/// left to right, which is what actually keeps a label ahead of its value — the row grouping
+/// left to right, which is what actually keeps a label ahead of its value: the row grouping
 /// alone does not order them, and cannot rely on either line's exact top edge to do it. This is
 /// a no-op for ordinary single-column text, where rows never span more than one line and are
 /// already emitted top to bottom. Coordinates without recognised text are dropped.
@@ -1803,7 +1803,7 @@ mod tests {
     /// text a keyword-window rule sees; grouping overlapping lines into a row and ordering
     /// left to right within it interleaves them back into the row a person reads, and does so
     /// even for a label/value pair whose top edges differ by a pixel or two (here 473 vs 474,
-    /// values lifted straight from the fixture that exposed this) — real font-metric noise
+    /// values lifted straight from the fixture that exposed this), real font-metric noise
     /// that a plain "sort by top edge" would get backwards.
     fn word_at_xy(text: &str, line: usize, x1: f32, y1: f32) -> TextImageCoords {
         // A realistic word height (OCR word boxes are tens of pixels tall, not 1), so two

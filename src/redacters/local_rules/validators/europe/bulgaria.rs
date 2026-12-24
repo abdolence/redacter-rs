@@ -3,8 +3,9 @@
 use super::super::checksums::{digits_of, weighted_sum};
 use super::super::dates::{pair, valid_date};
 
-/// Bulgarian EGN `YYMMDDRRRC`: the month has 40 added for the 2000s (20 for the 1800s, not
-/// accepted). C is Σ weights 2 4 8 5 10 9 7 3 6 modulo 11, with 10 read as 0.
+/// Bulgarian EGN `YYMMDDRRRC`: the month has 40 added for the 2000s. Numbers from the 1800s,
+/// whose month has 20 added, are not accepted. C is Σ weights 2 4 8 5 10 9 7 3 6 modulo 11, with
+/// 10 read as 0.
 pub fn bulgarian_egn(value: &str) -> bool {
     let digits = digits_of(value);
     if digits.len() != 10 {

@@ -267,8 +267,8 @@ impl LlmTextFinding {
     /// Every occurrence in `text` of the values in `findings`. Under a prompt limited to
     /// `kind_names`, a finding whose type is a known kind that the prompt did not offer is out
     /// of scope and dropped. A finding whose type is no known kind cannot be placed in a
-    /// category: it is [`Detections::unlocated`], labelled with the first of the names so that
-    /// it stays in the chosen categories, and never dropped.
+    /// category, and it is never dropped. It is [`Detections::unlocated`], labelled with the
+    /// first of the names so that it stays in the chosen categories.
     pub fn locate(
         text: &str,
         findings: Vec<Self>,

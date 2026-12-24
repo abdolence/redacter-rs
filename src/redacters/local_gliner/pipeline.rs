@@ -18,8 +18,8 @@ pub struct GlinerOptions {
 /// A whitespace-split word: GLiNER's `WhitespaceTokenSplitter`
 /// (`gliner/data_processing/tokenizer.py`) matches `\w+(?:[-_]\w+)*|\S`, i.e. runs of word
 /// characters optionally hyphen/underscore-joined, or any single other non-space character, so
-/// punctuation becomes its own word. Byte offsets, not character offsets, are what redaction
-/// needs to slice the original text.
+/// punctuation becomes its own word. `start` and `end` are byte offsets, as redaction needs to
+/// slice the original text. Character offsets would cut non-ASCII text in the wrong place.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Word<'a> {
     pub text: &'a str,
@@ -60,10 +60,10 @@ pub struct WordWindow {
 
 /// The token budget left for text words in one forward pass: `max_len` minus `[CLS]`/`[SEP]`
 /// minus the longest label-batch prompt. This bounds how many word tokens a window plan may
-/// pack in, not how many a single word may contribute. `plan_word_windows` gives a word wider
-/// than this budget its own window rather than splitting or dropping it. `window_inputs`
-/// truncates that word's subtokens to the budget when building the window's tensors, so every
-/// window's token count fits under `max_len` regardless of how long any one word tokenizes to.
+/// pack in, except for a word wider than that on its own: `plan_word_windows` gives it its own
+/// window rather than splitting or dropping it. `window_inputs` truncates that word's subtokens
+/// to the budget when building the window's tensors, so every window's token count fits under
+/// `max_len` regardless of how long any one word tokenizes to.
 pub fn window_budget(max_len: usize, prompt_lens: &[usize]) -> Result<usize, LocalGlinerError> {
     let longest_prompt = prompt_lens.iter().copied().max().unwrap_or(0);
     let frame = 2 + longest_prompt;

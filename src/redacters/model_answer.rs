@@ -10,7 +10,7 @@ use std::future::Future;
 use std::time::Duration;
 
 /// Why a model did not complete its answer. It names the provider's finish reason and the
-/// blocked categories, never any content.
+/// blocked categories. It never holds any content.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ModelStop {
     /// A safety filter stopped the answer. Whether the answer is blocked varies from one
@@ -116,8 +116,8 @@ impl ModelAnswer {
     /// The text of a redaction answer once the random input separator, which models
     /// sometimes echo around their answer despite being told not to, is gone. An answer
     /// without the separator is returned untouched, whitespace included; an echo is trimmed
-    /// because the whitespace around it belongs to the echo, not to the document. An answer
-    /// made of nothing but separators is not a redacted copy of a document that had content.
+    /// because the whitespace around it belongs to the echo. An answer made of nothing but
+    /// separators is not a redacted copy of a document that had content.
     pub fn into_text_without_separator(self, separator: &str) -> AppResult<String> {
         let text = self.into_text()?;
         let text = if text.contains(separator) {

@@ -94,7 +94,8 @@ impl TypedValueParser for CategoriesParser {
     }
 }
 
-/// The categories `--categories` chose: at least one, never all of them.
+/// The categories `--categories` chose. There is at least one, and the set never holds all of
+/// them.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(transparent)]
 pub struct Categories(BTreeSet<Category>);
