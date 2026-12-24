@@ -127,15 +127,15 @@ second value
 # redacter:allow-end
 ```
 
-- A region is the lines between the begin line and the end line, not including them. A finding is ignored when it lies
-  entirely in a region. One that starts on the begin line, or ends on the end line, is reported;
+- A region is the lines between the begin line and the end line. Those two lines are not part of it. A finding is
+  ignored when it lies entirely in a region. One that starts on the begin line, or ends on the end line, is reported;
 - a marker inside the value of a finding does not count, as for the inline marker. With `--categories`, a value of a
   category that is not selected is not a finding, so a marker inside it counts, for both forms of the marker;
 - the ignored findings are counted in `findings_ignored`, as for the inline marker. `--min-score` is applied first;
 - block markers apply to text. A CSV table read by cell has no region, an image or a PDF page has no place for the
   markers, and `cp` redacts everything.
 
-A marker that does not pair up gives a warning with the line of the marker, and never hides a finding:
+A marker that does not pair up gives a warning with the line of the marker. Such a marker never hides a finding:
 
 - a begin with no end after it has no effect, so a forgotten end marker does not hide the rest of the file;
 - an end with no begin before it has no effect;

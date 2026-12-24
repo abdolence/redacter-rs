@@ -64,8 +64,8 @@ The report is one JSON object with the counters of the run and an entry for each
 - `files_ignored`: the number of files the [ignore file](../README.md#ignoring-files-and-findings) ignored. They have no entry in
   `files`;
 - `findings`: the number of findings, and `findings_by_label`: the same count for each label;
-- `findings_ignored`: the number of findings ignored by the `redacter:allow` marker or by block markers, not counted in
-  `findings`;
+- `findings_ignored`: the number of findings ignored by the `redacter:allow` marker or by block markers. They are not
+  counted in `findings`;
 - `files`: one entry for each file with its `path`, `mime_type`, `status`, `reason`, `unlocated_values` and `findings`.
   A file whose [block markers](ignoring-findings.md#block-markers) do not pair up also has `marker_warnings`, a list of the `line` of each
   marker and its `problem`: `unclosed_begin`, `stray_end` or `nested_begin`;
@@ -98,7 +98,7 @@ none. The `value` is masked unless `--show-values` is set. The `location` has a 
   cell;
 - `image`: the `page` of a PDF file counted from 1 (`null` for an image), and the box `y1`, `x1`, `y2`, `x2` in pixels.
 
-Fields are only ever added to the report, never renamed or removed.
+The report only ever gains fields. No field is ever renamed or removed.
 
 ## Text report
 

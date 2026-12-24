@@ -5,7 +5,7 @@ per file for every redacter that can be reached, over four datasets, and writes 
 summary and a JSON file with the numbers.
 
 The harness is the ignored integration test `tests/bench_dlp/main.rs`. It is a measurement
-tool kept next to the fixtures, not part of the `redacter` build.
+tool kept next to the fixtures and is not part of the `redacter` build.
 
 ## How a run is scored
 
@@ -58,7 +58,7 @@ email under any label has found the email.
 
 Times include the start of the process and the load of the models of a local redacter, once
 per run. The per-file time of a small dataset is therefore mostly that fixed cost, and the
-figures are comparable between redacters on one dataset, not between datasets.
+figures are comparable only between redacters on one dataset.
 
 ## Datasets
 

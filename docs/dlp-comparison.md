@@ -145,7 +145,7 @@ The truth is 16 boxes, so one box is about 6 percentage points of recall (derive
 
 ## Speed
 
-Time per file, in the overview, is the wall time of one `scan` over the dataset divided by the number of files. It includes the start of the process and, for a local redacter, the load of its models. Compare the times within a dataset, not between datasets. For the cloud rows it includes the network round trip from the machine of the run.
+Time per file, in the overview, is the wall time of one `scan` over the dataset divided by the number of files. It includes the start of the process and, for a local redacter, the load of its models. Compare the times only within a dataset. For the cloud rows it includes the network round trip from the machine of the run.
 
 The whole run over the 200 files of `public`:
 

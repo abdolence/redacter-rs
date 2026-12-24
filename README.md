@@ -98,7 +98,7 @@ A `+` joins redacters given to one scan, such as `-d local-rules -d local-gliner
 | `gcp-vertex-ai` | 100% | 100% | 84% | 100% | 11.3 s |
 | `aws-bedrock` | 98% | 88% | 85% | 88% | 704 ms |
 
-PII documents is `fixtures`: 8 text files with personal data in several formats and languages. Secrets in config and code is `secrets`: 29 files with 41 planted passwords, keys and tokens. Public PII sample is `public`: 200 records of [nvidia/Nemotron-PII](https://huggingface.co/datasets/nvidia/Nemotron-PII) (CC BY 4.0), synthetic personal data. Scanned form is `images`: a PNG and a PDF of one customer form. The image rows measure the coordinates a redacter reports to `scan`, not the native image edit of the LLM redacters.
+PII documents is `fixtures`: 8 text files with personal data in several formats and languages. Secrets in config and code is `secrets`: 29 files with 41 planted passwords, keys and tokens. Public PII sample is `public`: 200 records of [nvidia/Nemotron-PII](https://huggingface.co/datasets/nvidia/Nemotron-PII) (CC BY 4.0), synthetic personal data. Scanned form is `images`: a PNG and a PDF of one customer form. The image rows measure the coordinates a redacter reports to `scan`. They do not measure the native image edit of the LLM redacters.
 
 Measured on commit `3a089bb` on an Apple M6 Mac mini. The time per file includes the start of the process and the load of the
 models. `gemini-llm` and `open-ai-llm` were not measured.
@@ -366,8 +366,8 @@ Every finding of every redacter is in exactly one of eleven categories:
 A list of names looks for exactly those categories. A list of exclusions, each with a leading `!`, looks for every
 category except those, including the categories that later releases add. A list is either names or exclusions; mixing
 them, a name that is not a category and exclusions that leave no category are usage errors. Naming a category twice is
-harmless. The reports state the resolved list of categories, not the expression. Naming all eleven categories limits
-nothing, and the output is the same as without the option.
+harmless. The reports state the resolved list of categories. Naming all eleven categories limits nothing, and the
+output is the same as without the option.
 
 ```sh
 redacter scan . -d local-rules --categories '!other'
@@ -804,8 +804,8 @@ none of them:
   regex rules only;
 - `validator`: the name of a built-in rule that has a value check, such as `payment-card` (Luhn) or `iban`. A value is
   redacted only when it passes the check of that rule. The rules with a check are the ones marked in the Validator
-  column of [docs/local-rules.md](docs/local-rules.md). Only the check is reused, not the pattern of the rule, so the
-  regex of the user rule has to supply the shape. Some checks accept any value for some inputs, such as the EU VAT one
+  column of [docs/local-rules.md](docs/local-rules.md). Only the check of the rule is reused, so the regex of the
+  user rule has to supply the shape. Some checks accept any value for some inputs, such as the EU VAT one
   for some country prefixes;
 - `category`: one of the `--categories` values. The default is `other`. It decides whether the rule runs under
   `--categories`, see [Categories and redacter options](#categories-and-redacter-options), and a rule in `secrets`
@@ -1145,7 +1145,7 @@ early):
 - encrypted entries;
 - entries with the same path as an earlier entry, once `./` is removed.
 
-An entry that the ignore file ignores is counted as ignored, not reported.
+An entry that the ignore file ignores is counted as ignored and is not reported.
 
 When the archive lists the same raw name more than once, only the last entry with that name is read. The earlier ones
 are neither listed nor counted as skipped, and a warning says so.
