@@ -37,15 +37,19 @@ How exactly a redaction is located depends on the redacter and the content:
 | Image read by the redacter | Page and box in pixels | `gcp-dlp`, and the LLM redacters in the `coords` image mode, or in the default `auto` mode when the native edit is not available |
 | Image edited by the redacter | The `page` of a PDF, or the `file` | `presidio`, and the LLM redacters in the `native` image mode, or in the `auto` mode when the native edit succeeds |
 
-A text or table redaction located at the `file`, or at the `page` of a PDF, has the label `sensitive_data`, no score and
-no value. Each step of `gcp-dlp`, or of an LLM redacter without `--categories`, on a text or a table that changes more
-than whitespace is one such redaction, and so is every later step on the same text or table. So is a step that changes
-the shape of a table. The boxes of an image step that follows a step that changed the size of the image are located at
-the `page` or the `file` too, and keep their label, score and value; the step that changed the size still reports its
-boxes.
+The following are located at the `file`, or at the `page` of a PDF:
 
-A copy without `--report-file`, or with `--report-format text`, places nothing and takes what a copy without reports
-takes.
+- each step of `gcp-dlp`, or of an LLM redacter without `--categories`, on a text or a table that changes more than
+  whitespace, and every later step on the same text or table. Each such step is one redaction;
+- a step that changes the shape of a table, also one redaction;
+- the boxes of an image step that follows a step that changed the size of the image. They keep their label, score and
+  value, and the step that changed the size still reports its boxes.
+
+A text or table redaction located at the `file`, or at the `page` of a PDF, has the label `sensitive_data`, no score and
+no value.
+
+A copy without `--report-file`, or with `--report-format text`, does not locate redactions and needs no extra memory
+for them.
 
 ## JSON report
 
@@ -147,7 +151,7 @@ files:
 
 The fingerprint is a SHA-256 hash of the rule, the path and the masked value, followed by `:` and the number of earlier
 findings with the same three. The value itself is not part of it, since a hash of a secret can be reversed by trying
-every candidate. It does not change when lines are added above a finding, so the alert stays the same alert. GitHub
+every candidate. It does not change when lines are added above a finding, so the finding stays the same alert. GitHub
 shows at most 5,000 results of a run, the most severe first, and rejects a file with more than 25,000 results in a run.
 The SARIF report of `cp` and of `scan` keeps 5,000 results: the most severe first, and within a severity
 the first result of every rule before the second of any, so a rule with few results is not crowded out by one with
@@ -215,8 +219,8 @@ them.
 
 An event lists the first 1000 findings of each discovery detail, in the order of the file, with their `occurrences` and
 `unmapped.redacter.findings` entries. The `count` of a detail is always exact, and `unmapped.redacter.listing_limit`
-says how many findings the event leaves out and what the limit is. A file that holds one value thousands of times then
-writes an event of bounded size.
+says how many findings the event leaves out and what the limit is. A file that holds one value thousands of times
+therefore gets an event of bounded size.
 
 The values are masked as in the other reports, and `--show-values` does not apply: an OCSF report is stored with a long
 retention and read by many. There is no hash of a value in it.

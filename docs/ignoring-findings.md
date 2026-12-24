@@ -40,7 +40,7 @@ entry in the `files` of the report. The other counters keep their meaning.
 ## Inline marker
 
 The text `redacter:allow` on a line ignores every finding that covers that line, from the line where the finding
-starts to the line where it ends. The marker is matched as a substring, so it sits in whatever comment syntax the file
+starts to the line where it ends. The marker is matched as a substring, so it works in whatever comment syntax the file
 uses:
 
 ```
@@ -73,11 +73,11 @@ does not count either.
 ## Block markers
 
 `redacter:allow-begin` and `redacter:allow-end` ignore every finding on the lines between them. The inline marker has to
-stand on a line of the finding. A region is for a value that has no such line to spare, such as a key in a Markdown code
-block, where a marker would show in the rendered page, and for a place that holds several values, such as a fixture,
-where a marker on each line is noise.
+stand on a line of the finding. Use a region for a value that has no line to put that marker on, such as a key in a
+Markdown code block, where a marker would show in the rendered page. A region also suits a place that holds several
+values, such as a fixture, where a marker on each line is noise.
 
-In Markdown the markers sit in HTML comments:
+In Markdown, put the markers in HTML comments:
 
 ````markdown
 <!-- redacter:allow-begin -->
@@ -89,7 +89,7 @@ MC4CAQAwBQYDK2VwBCIEIJ+...
 <!-- redacter:allow-end -->
 ````
 
-In source code they sit in a comment above and below the value:
+In source code, put them in a comment above and below the value:
 
 ```rust
 // redacter:allow-begin

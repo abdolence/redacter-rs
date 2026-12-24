@@ -87,7 +87,7 @@ across lines, such as a private key block, is found wherever a piece ends, and a
 piece can be missed. A finding is reported once, at the location it has when the file is read whole, except that a
 value longer than 64 KiB that crosses the end of a window can also be reported in part. Findings are sorted by location
 within a window, so such a value is listed after the findings of the window before it that start later in the file. A line longer than a
-window is cut inside, so the text sets a few MiB of the memory `scan` needs, however long its lines are.
+window is cut inside, so the text takes a few MiB of the memory `scan` needs, however long its lines are.
 `aws-comprehend`, `presidio`, `gcp-dlp` and `aws-bedrock-guardrails` read a text in pieces when it does not fit in one
 request, with the limits listed under [Copy](#copy). The LLM redacters, `local-ner` and `local-gliner` read the file whole. A CSV file whose cells take more than about 4 MiB of memory is read in batches of rows
 when every selected redacter is `local-rules`, `local-credential-ml`, `local-ner` or `local-gliner`, with the findings and

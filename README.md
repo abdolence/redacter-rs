@@ -10,9 +10,9 @@ Data Leak/Loss Prevention (DLP) capabilities.
 `redacter cp` copies files and redacts them on the way; `redacter scan` only reads them and reports what was found and
 where, with an exit code a CI pipeline can gate on.
 
-The tool ships four redacters that run entirely on your machine, a rule-based one with checksum validation, a small
+The tool ships four redacters that run entirely on your machine: a rule-based one with checksum validation, a small
 multilingual named-entity model, a zero-shot span model that looks for labels you choose and a classifier for
-credentials, and can also delegate to cloud DLP services and LLMs such as Google Cloud Platform's DLP API. Local
+credentials. It can also delegate to cloud DLP services and LLMs such as Google Cloud Platform's DLP API. Local
 redaction keeps the data on the host and costs nothing per file. See [Choosing a redacter](#choosing-a-redacter) for the
 measured recall and speed of every redacter.
 
@@ -35,8 +35,7 @@ measured recall and speed of every redacter.
     * `local-credential-ml`: passwords, API keys and tokens, found by a line classifier running on your CPU, for the
       secrets that `local-rules` has no pattern for.
 * **Cloud and self-hosted redacters:** see the table below. More providers can be added in the future.
-* **CLI:** easy-to-use command-line interface for streamlined workflows.
-* Built with Rust to ensure speed, safety, and reliability.
+* Built with Rust.
 
 The files each redacter handles:
 
@@ -68,7 +67,7 @@ strings that carry a password. The redacters differ most on secrets.
 | `aws-comprehend` | Every Comprehend PII entity type, English text only | Passwords, AWS access keys and secret keys, PINs and usernames. It may redact only part of another token and leave the rest in place |
 | `aws-bedrock-guardrails` | The PII types the guardrail enables | Passwords, AWS keys, PINs and usernames when the guardrail enables them, plus any shape you add as a regex filter. It may redact only part of another token |
 | `presidio` | Presidio's default recognizers | None built in. Custom recognizers are added on the Presidio side |
-| `gcp-vertex-ai`, `gemini-llm`, `open-ai-llm`, `aws-bedrock` | Whatever the model recognises as personal information | Passwords, API keys, access tokens and private keys in text, as the prompt asks. In an image test, Gemini located the secrets of a `.env` screenshot, and Amazon Nova's boxes missed them, which is a limit of the model |
+| `gcp-vertex-ai`, `gemini-llm`, `open-ai-llm`, `aws-bedrock` | Whatever the model recognises as personal information | Passwords, API keys, access tokens and private keys in text, as the prompt asks. In an image test, Gemini located the secrets of a `.env` screenshot. Amazon Nova's boxes missed them, a limit of that model |
 
 Models answer differently from run to run, so check the output of an LLM redacter before relying on it. To cover both
 kinds of data, chain redacters: for a text file, `-d local-rules -d gcp-dlp` redacts the secrets and the pattern-shaped
@@ -77,7 +76,7 @@ those go to it whole, see [Multiple redacters](#multiple-redacters).
 
 ## Choosing a redacter
 
-The local redacters run on your machine, so nothing leaves it, nothing is billed and nothing needs credentials.
+The local redacters run on your machine, so the data stays there. They need no credentials and are not billed.
 `presidio` runs where you deploy it. The cloud services and LLMs are billed for what they read, and they receive the
 content of the files, see [what is sent where](docs/dlp-comparison.md#local-or-cloud). The table gives the recall of each
 redacter on four datasets (recall is the share of the sensitive values that it found) and the time per file on `public`.
@@ -378,8 +377,8 @@ Quote an exclusion in single quotes: an interactive bash or zsh expands a `!` as
 
 #### What `other` holds
 
-A rule or a label that the list of its redacter does not place is `other`. The table lists what the lists of the
-redacters put there:
+A rule or a label that its redacter does not place in another category is `other`. The table lists what each redacter
+puts there:
 
 | Kind of data | Where it comes from |
 |---|---|
@@ -393,8 +392,8 @@ redacters put there:
 | Info types the user adds | `--gcp-dlp-stored-info-type`, and a `--gcp-dlp-built-in-info-type` that is not a default |
 | Anything a model could not classify | `sensitive_data` of the LLM redacters, a label added with `--local-gliner-labels` that names no organisation or place, `ALL` and the types later added of `aws-comprehend`, the regex filters of `aws-bedrock-guardrails` and an entity that a custom recogniser of `presidio` adds |
 
-`--categories secrets` therefore leaves out a rule of a rules file that has no `category`, since it is `other`, and
-refuses an inline `--local-rule`, which is always `other`, see
+`--categories secrets` therefore leaves out a rule of a rules file that has no `category`, since such a rule is
+`other`. It also refuses an inline `--local-rule`, which is always `other`, see
 [Categories and redacter options](#categories-and-redacter-options). Add `other` to keep them, as in
 `--categories secrets,other`. A rule of a rules file with a `category` is kept when that category is chosen.
 
@@ -416,12 +415,12 @@ the option.
 | `aws-bedrock-guardrails` | Filtered | The same, with the type of the guardrail or the name of its regex in braces, such as `{EMAIL}`, in place of the value | OCR, then as for text |
 | `gemini-llm`, `open-ai-llm`, `gcp-vertex-ai`, `aws-bedrock` | Narrowed and filtered: the prompt asks only for the types of the chosen categories, and for each chosen category by its own name, such as `network` or `location`, for the kinds that have no type of their own | Detected with that prompt, filtered and masked as for `aws-comprehend`; the model does not rewrite the text | OCR, then as for text; the model does not read the image |
 
-The category of a model's finding is the model's judgement, as the finding is, and a value can land in the wrong one.
+A model judges the category of a finding as well as the finding itself, and can put a value in the wrong category.
 GLiNER given fewer labels can also settle on slightly different spans for the labels that remain.
 
 Presidio and the LLM redacters read an image with OCR under `--categories`, where without it they read the image
 themselves: the Presidio image endpoint takes no list of entities, and a model returns boxes with no category. The
-text OCR reads goes through the text path above, and the words found are blacked out. This has consequences:
+text OCR reads goes through the text path above, and the words found are blacked out. Under `--categories`:
 
 - the `ocr` addon is needed, see [Addons](#addons), and PDF pages need the `pdf` addon too. Without them the file is not
   redacted: `scan` reports it as blocked and exits with 1, and `cp` skips it, or copies it as it is with
@@ -433,8 +432,7 @@ text OCR reads goes through the text path above, and the words found are blacked
 
 #### Categories and redacter options
 
-The categories meet the options of a redacter as an intersection: a detector runs when its option selects it and its
-category is chosen.
+A detector runs when the options of its redacter select it and its category is chosen.
 
 - A default list is narrowed without a message: the rule groups when `--local-rules` is absent, the default entities
   when `--local-ner-entities` is absent, the default `--local-gliner-labels` and the 28 default info types of GCP DLP.
@@ -472,8 +470,8 @@ Presidio and Guardrails are configured on their server or in AWS, so they run an
 recogniser for `secrets`. The LLM redacters can find any category.
 
 `cp` fails a file when an LLM redacter or Guardrails names a value in the chosen categories that the tool cannot place
-in the text, and when an LLM redacter answers with a type that is none of the kinds the tool knows, or with
-`sensitive_data` while `other` is not chosen. The file is reported as an error and is not copied, since copying it
+in the text. It also fails a file when an LLM redacter answers with a type that is none of the kinds the tool knows, or
+with `sensitive_data` while `other` is not chosen. The file is reported as an error and is not copied, since copying it
 would leave the value in place. A type that is a known kind of
 a category that is not chosen, such as `person_name` when persons are not chosen, is out of scope, and the value is
 dropped. A value outside the chosen categories that cannot be placed is ignored, and does not make a file unconfirmed
@@ -525,11 +523,11 @@ when it is not installed. A copy that ends with 0 may therefore have left files 
 `--report-file` writes a report of the files a copy met: the counters `files_copied`, `files_redacted` and `files_skipped`, and for each file its `status`, its `reason` and the `redactions` that were made, each with its `location`. The fields, the statuses and how a redaction is located are in [docs/reports.md](docs/reports.md#copy-report).
 
 A text file of more than about 4 MiB is redacted in pieces when every selected redacter is `local-rules` or
-`local-credential-ml`, a CSV file with a lot of cells in batches of rows, and a text that does not fit in one request of
-`aws-comprehend`, `presidio`, `gcp-dlp` or `aws-bedrock-guardrails` in pieces that fill a request. The LLM redacters,
-`local-ner`, `local-gliner` and `--sampling-size` read the file whole. A file that is not valid UTF-8 fails with the byte
-it fails at. The limits, the memory and time measured and the temporary file that keeps the redactions of a report are in
-[docs/large-files.md](docs/large-files.md#copy).
+`local-credential-ml`, and a CSV file with a lot of cells in batches of rows. A text that does not fit in one request of
+`aws-comprehend`, `presidio`, `gcp-dlp` or `aws-bedrock-guardrails` is redacted in pieces that fill a request. The LLM
+redacters, `local-ner`, `local-gliner` and `--sampling-size` read the file whole. A file that is not valid UTF-8 fails
+with the byte it fails at. The limits, the memory and time measured and the temporary file that keeps the redactions of
+a report are in [docs/large-files.md](docs/large-files.md#copy).
 
 ## Source and destinations
 
@@ -572,7 +570,7 @@ To be able to use GCP DLP you need to:
   using `GOOGLE_APPLICATION_CREDENTIALS` environment variable.
 - provide a GCP project id using `--gcp-project-id` option.
 
-Additionally you can provide the list of user defined info types using `--gcp-dlp-stored-info-type` option.
+You can also provide the list of user defined info types using `--gcp-dlp-stored-info-type` option.
 
 The built-in info types sent by default cover personal information and credentials. `--gcp-dlp-built-in-info-type`
 adds more, see the [infoTypes reference](https://docs.cloud.google.com/sensitive-data-protection/docs/infotypes-reference).
@@ -613,9 +611,8 @@ To be able to use GCP Vertex AI you need to:
 - provide a GCP project id using `--gcp-project-id` option.
 
 The location is optional and defaults to `global`. Use `--gcp-region` to pick another one: the `us` and `eu`
-multi-regions and regional locations such as `us-central1` are accepted. On 2026-12-14 the two default models
-answered on `global`, `us` and `eu`, and `us-central1` returned not found for both, so a regional location needs a
-model that it serves.
+multi-regions and regional locations such as `us-central1` are accepted. A regional location needs a model that it
+serves: as of 2026-12-14, the two default models are available on `global`, `us` and `eu`, but not in `us-central1`.
 
 You can specify different models using `--gcp-vertex-ai-text-model` and `--gcp-vertex-ai-image-model` options.
 By default, they are set to:
@@ -728,8 +725,8 @@ access is `redacter addons install`, which installs the model files, see [Addons
 
 They work natively on text, HTML, JSON and CSV files. On an image or a PDF, the file first goes through the OCR engine:
 every word it recognises is passed to the redacter (and, with more than one `-d`, to the whole chain in turn) as if it
-were reading the page as text, and every word the chain changes is blacked out on a rasterised copy of the page. The
-output PDF or image carries no text layer for the original words to survive in. A PDF is rendered as images first. Both
+were reading the page as text. Every word the chain changes is blacked out on a rasterised copy of the page. The
+output PDF or image has no text layer. A PDF is rendered as images first. Both
 steps need the optional capabilities installed, the OCR models and Pdfium; without them images and PDFs are skipped
 unless `--allow-unsupported-copies` is set. How fast each redacter is, and how much memory and download its model
 takes, is in [Choosing a redacter](#choosing-a-redacter). Use a release binary (or `cargo run --release`) for
@@ -761,10 +758,10 @@ Built-in rule groups, all enabled by default:
 
 Every rule with its check, whether it needs a context word, and an example is listed in
 [docs/local-rules.md](docs/local-rules.md). Each identifier is verified with its published check digit and, where the
-number embeds one, its birth date. An identifier whose check digit alone would accept too many ordinary numbers, and a
-shape without a check, such as a passport or a driving licence, is only redacted within 20 characters (30 for dates of
-birth) of a context word such as `CPR`, `NIF`, `passport` or `date of birth`, in the local language. The countries
-covered, the countries that are not and the rules for context words are in
+number embeds one, its birth date. Some values are only redacted within 20 characters (30 for dates of birth) of a
+context word such as `CPR`, `NIF`, `passport` or `date of birth`, in the local language: identifiers whose check digit
+alone would accept too many ordinary numbers, and shapes without a check, such as a passport or a driving licence. The
+countries covered, the countries that are not and the rules for context words are in
 [docs/local-rules-details.md](docs/local-rules-details.md#identifiers).
 
 ```sh
@@ -849,8 +846,8 @@ of `!@#%^&*+=?~` among them. The key name stays. The quoting rules, the values t
 [docs/local-rules-details.md](docs/local-rules-details.md#secrets).
 
 Matching on shape alone over-redacts in places: a 13-digit EAN barcode can pass for a payment card, and a reference
-number for a phone number. `--local-rules-disable payment-card` and `--local-rules-disable eu-identifiers` are the
-levers, see [docs/local-rules-details.md](docs/local-rules-details.md#matching-on-shape).
+number for a phone number. Turn a rule group off with `--local-rules-disable`, such as `payment-card`, `phone` or
+`eu-identifiers`, see [docs/local-rules-details.md](docs/local-rules-details.md#matching-on-shape).
 
 ### Local NER redacter
 
@@ -876,8 +873,8 @@ dates, emails, phone numbers or identifiers: combine it with `local-rules` for t
 below the cloud DLP services, and the CPU time grows with the amount of text.
 
 A single word with nothing around it carries no context for the model, so a one-word text file may
-not be tagged at all; a name in a table cell is scored together with its column header, which is why
-a CSV or HTML table column of names is reliably redacted even though each cell is short. The `org`
+not be tagged at all. A column of names in a CSV or HTML table is reliably redacted although each
+cell is short, because each name is scored together with its column header. The `org`
 label also over-redacts occasionally, tagging product and brand names alongside real organisations.
 
 The model is [Xenova/distilbert-base-multilingual-cased-ner-hrl](https://huggingface.co/Xenova/distilbert-base-multilingual-cased-ner-hrl),
@@ -889,9 +886,9 @@ The model is not bundled with the tool.
 
 The `local-gliner` redacter runs a zero-shot span model: instead of a fixed
 label set, you give it the entity labels to look for as free text, and it scores every span of the
-document against each one. Unlike `local-ner`, it reads context: it finds a lower-case name with no capitalisation to key off, a
+document against each one. Unlike `local-ner`, it reads context: it finds a lower-case name, a
 medical condition described in a sentence, a date of birth with no `date of birth` keyword next to it,
-and handles and usernames written as free text, none of which `local-rules` or `local-ner` can find on
+and handles and usernames written as free text. Neither `local-rules` nor `local-ner` can find these on
 their own. It uses [`urchade/gliner_multi_pii-v1`](https://huggingface.co/urchade/gliner_multi_pii-v1)
 (the [onnx-community](https://huggingface.co/onnx-community/gliner_multi_pii-v1) ONNX export),
 trained on six languages: English, French, German, Spanish, Italian and Portuguese. Install the model with
@@ -908,22 +905,22 @@ redacter cp -d local-gliner --local-gliner-labels "person,email,medical conditio
 redacter cp -d local-rules -d local-gliner tmp/source/ tmp/redacted/
 ```
 
-`--local-gliner-labels` is a comma-separated list of free-text labels, understood by the model rather
-than looked up in a fixed taxonomy; the default is a PII-only list: person, address, email, phone
-number, date of birth, passport number, national id number, credit card number, iban, ip address,
-username, medical condition, postal code, license plate number. `organization` is deliberately not in
-the default list: measured against this model, it tags team and desk names such as "Marketing team" and
-"The Support Desk" as organisations, which is over-redaction for a label most callers do not want on by
-default; add it with `--local-gliner-labels` when you do. Under `--categories`, an added label of `organization`,
-`organisation`, `company` or `employer` is in the `organization` category, and one of `location`, `city`, `country` or
-`place` is in `location`; any other added label is in `other`. `--local-gliner-min-score` is the model
-confidence a span needs to be redacted, between 0 and 1 (default 0.5); lower values redact more. Scores
-are well separated in practice, so lowering the threshold rarely changes the result. A document scores each label in batches of at most 25, so more labels cost more passes and, as with `organization`, more false positives.
+`--local-gliner-labels` is a comma-separated list of free-text labels, and any label works. The default list holds PII
+labels only: person, address, email, phone number, date of birth, passport number, national id number, credit card
+number, iban, ip address, username, medical condition, postal code, license plate number. `organization` is not in the
+default list: measured against this model, it tags team and desk names such as "Marketing team" and "The Support Desk"
+as organisations, an over-redaction that most callers do not want by default. Add the label with `--local-gliner-labels`
+when you need it. Under `--categories`, an added label of `organization`, `organisation`, `company` or `employer` is in
+the `organization` category, and one of `location`, `city`, `country` or `place` is in `location`; any other added label
+is in `other`. `--local-gliner-min-score` is the model confidence a span needs to be redacted, between 0 and 1 (default
+0.5); lower values redact more. Scores are well separated, so lowering the threshold rarely changes the result. A
+document is scored against the labels in batches of at most 25, so more labels cost more passes and, as with
+`organization`, more false positives.
 
-A date that merely looks like a date of birth may still be redacted regardless of context, since the
-model has learned the shape as well as the wording -- on the benchmark corpus this catches the invoice
-date `14 March 1985` in `dates-en.txt`, which carries no birth-related wording at all. A single word with
-nothing around it can still be missed the way it can with `local-ner`, since the model also relies on
+A date that is not a date of birth may still be redacted when it looks like one, whatever its context, since the
+model has learned the shape as well as the wording. On the benchmark corpus this catches the invoice
+date `14 March 1985` in `dates-en.txt`, which has no birth-related wording. As with `local-ner`, a single word with
+nothing around it can still be missed, since the model also relies on
 context to score a span highly.
 
 The model is Apache-2.0, [`urchade/gliner_multi_pii-v1`](https://huggingface.co/urchade/gliner_multi_pii-v1)
@@ -949,8 +946,8 @@ redacter cp -d local-rules -d local-credential-ml tmp/source/ tmp/redacted/
 redacter cp -d local-rules -d local-credential-ml --local-credential-ml-min-score 0.5 tmp/source/ tmp/redacted/
 ```
 
-The model says that a line holds a credential and not where, so the values on a line are placed first, and the
-line is rated only when there is something to redact:
+The model rates a whole line and does not say where in it the credential is. The tool finds the values on a line
+first, and the line is rated only when there is something to redact:
 
 - the secret rules of `local-rules` run on the line: `key=value` and `key: value` assignments, quoted values of any
   length, vendor tokens, `Authorization` header values and passwords in URLs. Their value checks are off, since the
@@ -982,8 +979,8 @@ The benchmark on planted secrets is in [docs/dlp-comparison.md](docs/dlp-compari
 Limits:
 
 - the model rates a line on its own, without the lines around it, and reads the first 128 tokens of a line;
-- it rates the AWS documentation example keys and `password: value` lines with a plain value low. `local-rules`
-  finds both, which is why it is chained;
+- it rates the AWS documentation example keys and `password: value` lines with a plain value low. Chain it after
+  `local-rules`, which finds both;
 - every word with a digit or one of `!@#%^&*+=?~` on a flagged line is redacted, so a host name, an IP address or
   a date next to the password is redacted too;
 - the placement of words does not find a secret where a name or a JSON key would stand (`k8Jd2Lw9: service-a`,
@@ -1064,7 +1061,7 @@ redacter --addons-dir /opt/redacter/addons addons install local-ner
 redacter addons ls
 ```
 
-`redacter addons ls` only looks: it prints one line per addon of this build with its state (`installed`,
+`redacter addons ls` prints one line per addon of this build with its state (`installed`,
 `not installed`, `damaged`, `not available for this platform` or `unreadable`, which means the addon's files
 could not be read), its size and where it was found. It downloads
 nothing. For `pdf` it checks the addons directory only, so a Pdfium installed by hand, which `cp` uses, is listed
@@ -1141,12 +1138,14 @@ A zip archive as a source is read in place, nothing is extracted. Files are list
 An absolute entry name such as `/docs/a.txt` is read as `docs/a.txt`.
 
 These entries are skipped and reported with their reason, up to the last file the listing reaches (`-n` stops it
-early). An entry that the ignore file ignores is counted as ignored, not reported:
+early):
 
 - entries with a path that leaves the archive or is not valid;
 - symbolic links;
 - encrypted entries;
 - entries with the same path as an earlier entry, once `./` is removed.
+
+An entry that the ignore file ignores is counted as ignored, not reported.
 
 When the archive lists the same raw name more than once, only the last entry with that name is read. The earlier ones
 are neither listed nor counted as skipped, and a warning says so.
@@ -1232,10 +1231,14 @@ original file on its own, with no chain and no merge between them, so a value fo
 once for each. `--allow-unsupported-copies` is accepted and has no effect on `scan`, which copies nothing.
 
 `scan` reads a file the way `cp` would redact it with the same options: one plan for each file, shared by all the
-selected redacters. The plan picks one way to read the file, in this order: a redacter reads the type of the file
-itself; a CSV file is read as plain text; the pages of a PDF file are rendered and read as images; the pages of a PDF
-file or an image are read with OCR. A redacter that cannot read the file that way is skipped on that file, as in `cp`.
-For example:
+selected redacters. The plan picks one way to read the file, in this order:
+
+1. a redacter reads the type of the file itself;
+2. a CSV file is read as plain text;
+3. the pages of a PDF file are rendered and read as images;
+4. the pages of a PDF file or an image are read with OCR.
+
+A redacter that cannot read the file that way is skipped on that file, as in `cp`. For example:
 
 - `scan form.pdf -d gcp-dlp -d local-rules`: GCP DLP reads the rendered pages, local-rules is skipped on the file;
 - `scan photo.png -d gemini-llm -d local-rules`: only Gemini reads the image;
@@ -1284,7 +1287,7 @@ images itself reports the box it found.
 
 ### Masking
 
-Values are masked by default, so a report can be shared without spreading what it found. Every character is replaced
+Values are masked by default, so a report can be shared without the values it found. Every character is replaced
 by `*`, so the length shows, except the first and the last character of a value longer than 4 characters: the password
 `S3cret!` is shown as `S*****!` and the PIN `1234` as `****`. There is no hash of the value, since a hash of a phone
 number or an ID can be reversed by trying every candidate.
@@ -1340,7 +1343,7 @@ An ignore file lists the files `scan` does not read: a `.redacterignore` at the 
 Skipped and unsupported files do not change the exit code. An unconfirmed file does not either, unless
 `--fail-on unconfirmed` is set, as a model may name a value that is not in the file and that should not fail a pipeline.
 
-A gate in a CI pipeline is the command itself, as the job fails on a non-zero exit code:
+To use `scan` as a gate in a CI pipeline, run it as a step. The job fails when `scan` exits with a non-zero code:
 
 ```sh
 # Exits with 2 and fails the job when a secret is found in the repository
@@ -1351,11 +1354,16 @@ redacter scan . -d local-rules --local-rules secrets,url --unsupported-as-text -
 ```
 
 A repository keeps its secrets in `.env` files, keys and source code, which have no text media type, so
-`--unsupported-as-text` reads them as text when their content is valid UTF-8 without NUL bytes. A file with a NUL byte
-in its first 8 KiB is not read further, and one that is not text in its first 4 MiB or so is reported as unsupported. A
-file that is not text only after that is reported as failed, and `scan` exits with 1 for it, even with `--fail-on never`,
-as for any failed file, since `--fail-on` governs findings only. Without the option such files are reported as unsupported
-and do not change the exit code. Only the `secrets` and `url` rule groups are selected, since the other groups match code: `::de` in a Rust
+`--unsupported-as-text` reads them as text when their content is valid UTF-8 without NUL bytes. What happens to a file
+of this kind that is not read as text:
+
+- with the option, a file that is not text in its first 4 MiB or so is reported as unsupported, and one with a NUL byte
+  in its first 8 KiB is not read further;
+- with the option, a file that is not text only after that is reported as failed, and `scan` exits with 1 for it, even
+  with `--fail-on never`, as for any failed file, since `--fail-on` governs findings only;
+- without the option, these files are reported as unsupported and do not change the exit code.
+
+The commands above select only the `secrets` and `url` rule groups, since the other groups match code: `::de` in a Rust
 path is a valid IPv6 address, and a Unix timestamp has the shape of a Swedish personal number.
 
 ### Reports
@@ -1386,10 +1394,10 @@ for AWS Comprehend.
   as unsupported.
 - The LLM redacters ask the model for the sensitive values in the text with a type for each, and report every
   occurrence of each value, ignoring case, since the model may not copy a value letter for letter. An occurrence is
-  reported wherever it is, so a short value is also found inside longer words: `John` is reported inside `Johnson`,
-  which covers inflected words and scripts written without spaces. An occurrence inside a longer reported one is
-  dropped. Letters are compared one at a time, so `ß` and `SS` differ, while Greek `ς` and `Σ` match. Accents are not
-  folded: `Müller` does not match `Muller`.
+  reported wherever it is, so that inflected words and scripts written without spaces are covered. A short value is
+  therefore also found inside longer words: `John` is reported inside `Johnson`. An occurrence inside a longer reported
+  one is dropped. Letters are compared one at a time, so `ß` and `SS` differ, while Greek `ς` and `Σ` match. Accents
+  are not folded: `Müller` does not match `Muller`.
   The type is one of `person_name`, `email_address`, `phone_number`, `postal_address`, `date_of_birth`,
   `government_id`, `payment_card_number`, `bank_account_number`, `ip_address`, `username`, `password`, `api_key`,
   `access_token`, `private_key` and `secret`. Any other type is reported as `sensitive_data`, since the label
@@ -1444,7 +1452,7 @@ redacter ls gs://my-little-bucket/my-big-files/
 - `--allow-unsupported-copies` copies the files no redacter can read without redacting them. Key files, `.env` files and
   other files without a text extension are among them unless `--unsupported-as-text` reads them as text.
 - The tool was mostly designed to redact files internally. Not recommended to use it in public environments without
-  apropriate security measures and manual review.
+  appropriate security measures and manual review.
 - Integrity of the files is not guaranteed due to DLP implementation specifics. Some formats such as
   HTML/XML/JSON may be corrupted after redaction since they treated as text.
 - Use it at your own risk. The author is not responsible for any data loss or security breaches.

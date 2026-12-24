@@ -11,7 +11,7 @@ tool kept next to the fixtures, not part of the `redacter` build.
 
 The harness runs `redacter scan <dataset> -d <redacter> --show-values --report-file ...` and
 scores the findings in the JSON report against a truth. Nothing is read back from a redacted
-copy, so the numbers say what a redacter finds, not what a copy happens to remove.
+copy, so the numbers say what a redacter finds.
 
 A truth has three kinds of entry:
 
@@ -23,7 +23,7 @@ A truth has three kinds of entry:
 
 A finding is on a text value when it contains the value, or lies inside it and spans at least
 60% of it, and is at most 3 times as long as the value, ignoring case. A finding is on an
-image box when it overlaps the box and is at most 3 times its area, and the boxes on a target
+image box when it overlaps the box and is at most 3 times its area. The boxes on a target
 find it when together they cover at least 60% of it, since a value is often reported as one box
 per word. Sensitive values, neutral values and keep strings are all judged by this rule.
 
