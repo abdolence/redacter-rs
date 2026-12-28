@@ -123,7 +123,7 @@ ocrs = { version = "0.14", optional = true, default-features = false, features =
 rten = { version = "0.28", optional = true, default-features = false, features = ["contrib", "onnx_format"] }
 rten-imageproc = { version = "0.28", optional = true }
 rten-tensor = { version = "0.28", optional = true }
-tokenizers = { version = "0.23", default-features = false, features = [
+tokenizers = { version = "1.0", default-features = false, features = [
     "fancy-regex",
 ], optional = true }
 dirs = "7.0.0"
